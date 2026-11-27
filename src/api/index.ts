@@ -3,9 +3,19 @@ import schema from "ponder:schema";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { client, graphql } from "ponder";
+import { parseCorsOrigins, restrictCorsOrigin } from "./cors";
 import { statsRoutes } from "./stats";
 
 const app = new Hono();
+
+// Ponder's outer cors({ origin: "*" }) cannot be removed, so this runs first and
+// rewrites the CORS headers of every response from our routes to the
+// CORS_ORIGINS allow-list (see src/api/cors.ts). Must stay above all mounts.
+const corsConfig = parseCorsOrigins(process.env.CORS_ORIGINS, process.env.NODE_ENV);
+for (const warning of corsConfig.warnings) {
+  console.warn(warning);
+}
+app.use("*", restrictCorsOrigin(corsConfig.origins));
 
 // forgecapita-api reads Postgres directly and the frontend only POSTs GraphQL,
 // so nothing legitimate needs the generic read-only SQL endpoint. It lets any

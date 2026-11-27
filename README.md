@@ -20,7 +20,8 @@ npm run abis
 - `/` and `/graphql` serve GraphQL (public; the frontend POSTs here). Explicit limits on both mounts: 1000 operation tokens, depth 10, 15 aliases. POST bodies over 16 KB get 413.
 - Row cap: Ponder hardcodes a page size of 1000 (`limit > 1000` throws). It is not configurable, so no lower cap is enforced.
 - `/sql/*` (Ponder's read-only SQL client) is NOT mounted by default and never in production. It is only mounted when `ENABLE_SQL_API=true` and `NODE_ENV` is not `production`. `forgecapita-api` reads Postgres directly and the frontend uses GraphQL only.
-- CORS is NOT restrictable from this repo. Ponder installs `cors({ origin: "*" })` globally before user routes, and it answers preflight (OPTIONS) itself, so route code never sees it. No `CORS_ORIGINS` setting exists; restrict origins at a reverse proxy/CDN if needed. GraphQL is therefore callable from any origin; the limits above are the only protection.
+- CORS allow-list (`src/api/cors.ts`): `CORS_ORIGINS` is a comma-separated list of exact origins (scheme + host [+ port], no path, trailing slash or wildcard; invalid entries are ignored with one warning). Unset means `http://localhost:3000` outside production and no browser origin at all in production (one startup warning; indexing keeps running). Ponder forces `cors({ origin: "*" })` on its outer app, so a first middleware rewrites every response from our routes (GraphQL, `/stats`, ...): an allow-listed `Origin` is echoed with `Vary: Origin`, anything else loses `Access-Control-Allow-Origin`. Credentials are never allowed.
+- Remaining limits: Ponder's built-in `/health`, `/ready`, `/status`, `/metrics` and all OPTIONS preflights still answer with `*`. That is harmless for our routes because browsers also check the actual response, which is filtered. CORS only binds browsers; non-browser clients can still call GraphQL, so the limits above stay the real protection. Block `/metrics` at the proxy in production.
 
 ## Built-in endpoints (do not redefine; custom routes with these names fail the build)
 
@@ -30,7 +31,7 @@ npm run abis
 
 ## Stats REST endpoints (src/api/stats.ts)
 
-Read-only GET routes mounted after the GraphQL middleware. Not to be confused with the built-in `/status` (latest indexed block per chain): these are `/stats/...` and business aggregates. Ponder's global CORS applies. All amounts are decimal strings (wei or native units of the chain); every row-level item carries `chainId`; addresses are lowercase. Invalid input returns `400 {"error": "..."}`; an unknown project returns `404` on the revenue and gas-ledger routes; failures return a generic `500` (detail is only logged).
+Read-only GET routes mounted after the GraphQL middleware. Not to be confused with the built-in `/status` (latest indexed block per chain): these are `/stats/...` and business aggregates. CORS follows `CORS_ORIGINS` (see above). All amounts are decimal strings (wei or native units of the chain); every row-level item carries `chainId`; addresses are lowercase. Invalid input returns `400 {"error": "..."}`; an unknown project returns `404` on the revenue and gas-ledger routes; failures return a generic `500` (detail is only logged).
 
 - `:chainId` must be one of the configured chains (421614, 97); `:address` must be a 0x + 40 hex address.
 - `limit` below 1, or non-numeric/negative `limit` or `offset`, is a 400; values above the cap are clamped (`offset` cap 10000).

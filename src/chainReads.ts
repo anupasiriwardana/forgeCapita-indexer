@@ -8,7 +8,7 @@
 // latest block, and ONLY when the failure is classified as a pruned-state error.
 //
 // VALID ONLY FOR VALUES THAT NEVER CHANGE after the event block, so latest equals
-// the event-block value (contract: forgecapita-contracts/contracts/MilestoneEscrow.sol):
+// the event-block value (contract: MilestoneEscrow.sol):
 //   - fundingGoal, fundingDeadline: written once in initialize (lines 177-178)
 //   - CLOSE_GRACE, REFUND_WINDOW, VOTING_PERIOD: constants
 //   - ProjectToken name and symbol: set at construction/initialisation only
