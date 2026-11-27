@@ -98,17 +98,11 @@ export default createConfig({
     arbitrumSepolia: {
       id: 421614,
       rpc: rpcList("PONDER_RPC_URL_421614", "https://sepolia-rollup.arbitrum.io/rpc"),
-      ethGetLogsBlockRange: 5000,
+      ethGetLogsBlockRange: 5000, //tells how many blocks are queried in a single eth_getLogs RPC request
     },
     bscTestnet: {
       id: 97,
       rpc: rpcList("PONDER_RPC_URL_97", "https://data-seed-prebsc-1-s1.binance.org:8545"),
-      // No maxRequestsPerSecond here: it is deprecated and ignored in Ponder 0.18 ("Handled automatically
-      // instead"). Ponder's own limiter starts at 20 requests per second per host, never goes below 3, and backs
-      // a host off for up to 5 s after a 429 or timeout, so a free tier that allows less than 3 per second
-      // (the free Infura plan: burst of 20 gave 14 ok then 429) stays throttled.
-      // 1000: the Infura BSC Testnet endpoint rejects eth_getLogs ranges above 1000 blocks
-      // ("Exceeded max range limit for eth_getLogs: 1000"); smaller is always accepted by the others.
       ethGetLogsBlockRange: 1000,
     },
   },
