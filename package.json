@@ -13,7 +13,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "ponder": "^0.18.2",
+    "ponder": "^0.18.9",
     "hono": "^4.5.0",
     "viem": "2.35.0"
   },
